@@ -7,7 +7,7 @@ android {
     namespace = "com.dg.viewer"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.dg.viewer"
+        applicationId = "com.dgautomation.dg3dviewer"
         minSdk = 26
         targetSdk = 35
         versionCode = 3
