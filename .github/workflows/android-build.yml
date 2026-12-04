@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   build:
@@ -74,6 +74,7 @@ jobs:
         run: test -s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Keep only 9 previous APK artifacts
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
