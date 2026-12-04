@@ -5,7 +5,7 @@
 | Format | Status | Limitations |
 |---|---|---|
 | GLB | Implemented with Filament glTF runtime | Validate textures / animations on target devices |
-| glTF | Implemented for self-contained JSON with data-URI buffers / textures | External sibling .bin / texture files are not resolved; use GLB |
+| glTF | Self-contained data-URI resources supported; external .bin / texture resources supported when opening the containing folder with **MỞ THƯ MỤC GLTF** | External resources are resolved relative to the selected folder; URI references outside that folder and remote URLs are rejected |
 | OBJ | Offline mesh-to-GLB adapter | Geometry and vertex normals; MTL / external textures are not imported |
 | STL | Offline binary and ASCII mesh-to-GLB adapter | Geometry only |
 
@@ -20,11 +20,12 @@
 
 | Format | Status | Limitations |
 |---|---|---|
-| DAE / COLLADA | Basic offline geometry importer added | Imports mesh POSITION data from triangles/polylist; scene transforms, skins, animations, materials and textures are not applied. Validate with real files. |
+| DAE / COLLADA | Basic offline geometry importer added | Imports mesh POSITION data from triangles/polylist; scene-node transforms, skins, animations, materials and textures are not applied. Validate with real files. |
 
 ## Not yet supported
 
 - FBX, STEP / STP, IGES / IGS, BREP and IFC are not implemented.
+- FBX is being evaluated for native Assimp integration; no unverified Android binary dependency has been added.
 - Do not treat a format as fully supported until representative files have been tested on physical Android devices.
 
 ## Validation still required
