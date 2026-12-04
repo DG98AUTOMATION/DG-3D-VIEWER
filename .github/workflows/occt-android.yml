@@ -87,18 +87,18 @@ jobs:
         run: |
           set -e
           mkdir -p occt-android-arm64/lib occt-android-arm64/include/opencascade
-          find build/occt-arm64 -type f -name '*.so' -exec cp -v {} occt-android-arm64/lib/ \\;
+          find build/occt-arm64 -type f -name '*.so' -exec cp -v {} occt-android-arm64/lib/ \;
           test -n "$(find occt-android-arm64/lib -type f -name '*.so' -print -quit)"
           # Public OCCT headers are distributed across module src/*/inc folders.
-          find third_party/occt/src -type f \\( -name '*.hxx' -o -name '*.h' \\) -exec cp -n {} occt-android-arm64/include/opencascade/ \\;
+          find third_party/occt/src -type f \( -name '*.hxx' -o -name '*.h' \) -exec cp -n {} occt-android-arm64/include/opencascade/ \;
           # Include generated headers produced by the Android CMake configuration/build.
-          find build/occt-arm64 -type f \\( -name '*.hxx' -o -name '*.h' \\) -path '*/inc/*' -exec cp -n {} occt-android-arm64/include/opencascade/ \\;
+          find build/occt-arm64 -type f \( -name '*.hxx' -o -name '*.h' \) -path '*/inc/*' -exec cp -n {} occt-android-arm64/include/opencascade/ \;
           test -s occt-android-arm64/include/opencascade/STEPCAFControl_Reader.hxx
           test -s occt-android-arm64/include/opencascade/IGESCAFControl_Reader.hxx
           test -s occt-android-arm64/include/opencascade/Standard_Version.hxx
           cp third_party/occt/LICENSE_LGPL_21.txt occt-android-arm64/
           cp third_party/occt/OCCT_LGPL_EXCEPTION.txt occt-android-arm64/
-          printf 'OCCT_REF=%s\\nANDROID_ABI=arm64-v8a\\nANDROID_API=26\\n' "$OCCT_REF" > occt-android-arm64/BUILD_INFO.txt
+          printf 'OCCT_REF=%s\nANDROID_ABI=arm64-v8a\nANDROID_API=26\n' "$OCCT_REF" > occt-android-arm64/BUILD_INFO.txt
           echo "Collected $(find occt-android-arm64/include/opencascade -type f | wc -l) OCCT headers"
       - name: Upload OCCT Android arm64 libraries
         uses: actions/upload-artifact@v4
