@@ -78,9 +78,9 @@ jobs:
             -DUSE_TBB=OFF \
             -DUSE_EIGEN=OFF
 
-      - name: Build STEP and IGES XDE readers
+      - name: Build STEP and IGES readers
         run: |
-          cmake --build build/occt-arm64 --target TKXDESTEP TKXDEIGES --parallel 2
+          cmake --build build/occt-arm64 --target TKDESTEP TKDEIGES --parallel 2
 
       - name: Collect OCCT shared libraries
         run: |
