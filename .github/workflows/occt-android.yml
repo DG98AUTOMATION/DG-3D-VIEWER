@@ -82,11 +82,18 @@ jobs:
         run: |
           cmake --build build/occt-arm64 --target TKDESTEP TKDEIGES --parallel 2
 
-      - name: Collect OCCT shared libraries
+      - name: Install OCCT headers and collect shared libraries
+        shell: bash
         run: |
-          mkdir -p occt-android-arm64/lib
+          set -e
+          cmake --install build/occt-arm64 --prefix "$GITHUB_WORKSPACE/occt-install"
+          mkdir -p occt-android-arm64/lib occt-android-arm64/include
           find build/occt-arm64 -type f -name '*.so' -exec cp -v {} occt-android-arm64/lib/ \;
           test -n "$(find occt-android-arm64/lib -type f -name '*.so' -print -quit)"
+          test -d occt-install/include/opencascade
+          cp -a occt-install/include/opencascade occt-android-arm64/include/
+          test -s occt-android-arm64/include/opencascade/STEPCAFControl_Reader.hxx
+          test -s occt-android-arm64/include/opencascade/IGESCAFControl_Reader.hxx
           cp third_party/occt/LICENSE_LGPL_21.txt occt-android-arm64/
           cp third_party/occt/OCCT_LGPL_EXCEPTION.txt occt-android-arm64/
           printf 'OCCT_REF=%s\nANDROID_ABI=arm64-v8a\nANDROID_API=26\n' "$OCCT_REF" > occt-android-arm64/BUILD_INFO.txt
