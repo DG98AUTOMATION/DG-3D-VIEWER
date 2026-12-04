@@ -22,10 +22,18 @@
 |---|---|---|
 | DAE / COLLADA | Basic offline geometry importer added | Imports mesh POSITION data from triangles/polylist; scene-node transforms, skins, animations, materials and textures are not applied. Validate with real files. |
 
-## Not yet supported
+## Native CAD / SolidWorks roadmap
 
-- FBX, STEP / STP, IGES / IGS, BREP and IFC are not implemented.
-- FBX is being evaluated for native Assimp integration; no unverified Android binary dependency has been added.
+- STEP / STP and IGES / IGS are the first mechanical-CAD targets. Open CASCADE is the candidate kernel; Android NDK integration and import validation are not complete.
+- Native SolidWorks SLDPRT / SLDASM are required product targets but are not currently readable. They need a separately validated native reader/SDK and licensing decision. Assimp is not a native SolidWorks reader.
+- Assembly tree, component visibility, measurement and section view are planned; they are not implemented in the current viewer.
+- Parasolid X_T/X_B and ACIS SAT/SAB require separate compatibility and licensing evaluation.
+- See [SolidWorks implementation roadmap](SOLIDWORKS_ROADMAP.md).
+
+## Native importer build status
+
+- Assimp Android integration has been added to the source tree for FBX, IFC, 3DS, BLEND and X, but the current NDK build must complete successfully and the formats must be tested with real sample files before they can be called supported.
+- STEP / IGES and native SolidWorks are not included in this Assimp integration.
 - Do not treat a format as fully supported until representative files have been tested on physical Android devices.
 
 ## Validation still required
