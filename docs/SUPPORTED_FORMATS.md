@@ -1,14 +1,31 @@
-# Supported format status — Phase 1
+# Supported format status
 
-| Format | Phase 1 status | Limitations |
+## Phase 1 — core renderer and mesh import
+
+| Format | Status | Limitations |
 |---|---|---|
-| GLB | Implemented with Filament glTF runtime | Requires device validation with sample models |
-| glTF | Implemented for self-contained JSON with data-URI buffers / textures | External sibling .bin / texture files are not yet resolved; use GLB |
-| OBJ | Implemented via offline mesh-to-GLB adapter | Geometry and vertex normals; MTL / external textures are not imported |
-| STL | Implemented for binary and ASCII STL via offline mesh-to-GLB adapter | Geometry only |
+| GLB | Implemented with Filament glTF runtime | Validate textures / animations on target devices |
+| glTF | Implemented for self-contained JSON with data-URI buffers / textures | External sibling .bin / texture files are not resolved; use GLB |
+| OBJ | Offline mesh-to-GLB adapter | Geometry and vertex normals; MTL / external textures are not imported |
+| STL | Offline binary and ASCII mesh-to-GLB adapter | Geometry only |
 
-## Next validation
-- Test binary and ASCII STL, OBJ with negative indices / polygons / normals, and GLB with textures / animations.
-- Add folder-based glTF external resource resolution.
-- Add memory and large-mesh profiling on real Android devices.
-- Verify share intents from Zalo and common file managers.
+## Phase 2 — additional mesh formats
+
+| Format | Status | Limitations |
+|---|---|---|
+| PLY | Implemented for ASCII, binary little-endian and binary big-endian | Reads vertex positions, optional vertex normals and polygon vertex-index lists; other attributes/colors are ignored |
+| 3MF | Implemented for zipped 3D/3dmodel.model mesh geometry | Reads object mesh vertices/triangles; component/build transforms, materials, textures and color groups are not applied |
+
+## Not yet supported
+
+- FBX, DAE / COLLADA, STEP / STP, IGES / IGS, BREP and IFC are not implemented.
+- Do not treat a format as fully supported until representative files have been tested on physical Android devices.
+
+## Validation still required
+
+- PLY: ASCII and both binary byte orders, with triangle and polygon faces.
+- 3MF: typical slicer-exported files, multiple objects and large meshes.
+- GLB: embedded textures, animations and large models.
+- OBJ: negative indices, polygons and normals.
+- Measure memory use and rendering performance on real Android devices.
+- Verify opening files from Zalo and common file managers.
