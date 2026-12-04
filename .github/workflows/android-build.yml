@@ -31,11 +31,35 @@ jobs:
           gradle-version: '8.9'
 
       - name: Install Android SDK packages
+        shell: bash
         run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
-          test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -e
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Cannot find sdkmanager under $ANDROID_HOME/cmdline-tools"
+            find "$ANDROID_HOME" -maxdepth 3 -type d -print | head -80
+            exit 1
+          fi
+          echo "Using SDK Manager: $SDKMANAGER"
+          "$SDKMANAGER" --version
+
+          # GitHub Actions enables pipefail. The 'yes' process can receive
+          # SIGPIPE after sdkmanager has accepted all licenses; preserve the
+          # sdkmanager exit code rather than failing on yes' exit code.
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          SDK_LICENSE_STATUS=${PIPESTATUS[1]}
+          set -o pipefail
+          if [ "$SDK_LICENSE_STATUS" -ne 0 ]; then
+            echo "::error::sdkmanager --licenses failed with exit code $SDK_LICENSE_STATUS"
+            exit "$SDK_LICENSE_STATUS"
+          fi
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "Installed Android SDK packages:"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
