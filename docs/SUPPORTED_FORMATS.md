@@ -32,7 +32,7 @@
 
 ## Native importer build status
 
-- Assimp Android integration has been added to the source tree for FBX, IFC, 3DS, BLEND and X, but the current NDK build must complete successfully and the formats must be tested with real sample files before they can be called supported.
+- Assimp Android integration has been added to the source tree for FBX, IFC, 3DS, BLEND and DirectX .X (not Parasolid .X_T/.X_B). The current NDK build must complete successfully and the formats must be tested with real sample files before they can be called supported.
 - STEP / IGES and native SolidWorks are not included in this Assimp integration.
 - Do not treat a format as fully supported until representative files have been tested on physical Android devices.
 
