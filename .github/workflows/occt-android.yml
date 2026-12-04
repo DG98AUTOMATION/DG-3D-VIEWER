@@ -31,15 +31,20 @@ jobs:
           path: third_party/occt
           fetch-depth: 1
 
-      - name: Set up Android NDK and CMake
-        uses: android-actions/setup-android@v3
-
-      - name: Install native build tools
+      - name: Install native build tools and Android NDK
+        shell: bash
         run: |
+          set -e
           sudo apt-get update
           sudo apt-get install -y ninja-build
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          SDK_LICENSE_STATUS=${PIPESTATUS[1]}
+          set -o pipefail
+          test "$SDK_LICENSE_STATUS" -eq 0
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Configure OCCT for Android arm64
         run: |
