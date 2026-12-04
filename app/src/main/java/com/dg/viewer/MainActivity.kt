@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.provider.OpenableColumns
 import android.view.Choreographer
 import android.view.Gravity
@@ -31,21 +32,32 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Filament.init()
         buildUi()
-        surface.post {
-            try {
-                viewer = ModelViewer(surface)
-                surface.setOnTouchListener { _, event ->
-                    viewer?.onTouchEvent(event)
-                    true
+        status("Đang khởi tạo bộ dựng hình 3D...")
+        try {
+            // Native initialization can throw LinkageError on devices with a missing
+            // or incompatible Filament ABI. Keep the activity visible so the cause
+            // can be read instead of silently closing the app.
+            Filament.init()
+            surface.post {
+                try {
+                    viewer = ModelViewer(surface)
+                    surface.setOnTouchListener { _, event ->
+                        viewer?.onTouchEvent(event)
+                        true
+                    }
+                    startRendering()
+                    status("Bộ dựng hình 3D đã sẵn sàng • Offline")
+                    handleIncoming(intent)
+                } catch (t: Throwable) {
+                    Log.e("DG3DViewer", "Filament viewer initialization failed", t)
+                    status("Lỗi khởi tạo 3D: ${t.javaClass.simpleName}: ${t.message ?: "không rõ nguyên nhân"}")
                 }
-                startRendering()
-                status("Bộ dựng hình 3D đã sẵn sàng • Offline")
-                handleIncoming(intent)
-            } catch (e: Exception) {
-                status("Không khởi tạo được bộ dựng hình: ${e.message}")
             }
+        } catch (t: Throwable) {
+            Log.e("DG3DViewer", "Filament native initialization failed", t)
+            status("Lỗi thư viện 3D: ${t.javaClass.simpleName}: ${t.message ?: "không rõ nguyên nhân"}")
+            Toast.makeText(this, "DG 3D Viewer không khởi tạo được bộ dựng hình. Xem dòng trạng thái.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -419,8 +431,15 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     }
 
     override fun doFrame(frameTimeNanos: Long) {
-        viewer?.render(frameTimeNanos)
-        if (rendering) Choreographer.getInstance().postFrameCallback(this)
+        if (!rendering) return
+        try {
+            viewer?.render(frameTimeNanos)
+            if (rendering) Choreographer.getInstance().postFrameCallback(this)
+        } catch (t: Throwable) {
+            rendering = false
+            Log.e("DG3DViewer", "Filament render loop failed", t)
+            status("Lỗi dựng hình: ${t.javaClass.simpleName}: ${t.message ?: "không rõ nguyên nhân"}")
+        }
     }
 
     override fun onResume() {
@@ -437,7 +456,11 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     override fun onDestroy() {
         rendering = false
         Choreographer.getInstance().removeFrameCallback(this)
-        viewer?.destroy()
+        try {
+            viewer?.destroy()
+        } catch (t: Throwable) {
+            Log.w("DG3DViewer", "Error while destroying Filament viewer", t)
+        }
         viewer = null
         super.onDestroy()
     }
