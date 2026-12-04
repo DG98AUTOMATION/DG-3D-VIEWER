@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(dgassimp LANGUAGES C CXX)
 
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
@@ -39,4 +40,5 @@ FetchContent_MakeAvailable(assimp)
 
 add_library(dgassimp SHARED assimp_jni.cpp)
 target_include_directories(dgassimp PRIVATE ${assimp_SOURCE_DIR}/include)
-target_link_libraries(dgassimp PRIVATE assimp)
+find_library(log-lib log)
+target_link_libraries(dgassimp PRIVATE assimp ${log-lib})
