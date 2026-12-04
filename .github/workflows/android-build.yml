@@ -41,7 +41,7 @@ jobs:
           SDK_LICENSE_STATUS=${PIPESTATUS[1]}
           set -o pipefail
           test "$SDK_LICENSE_STATUS" -eq 0
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed
 
       - name: Build debug APK
