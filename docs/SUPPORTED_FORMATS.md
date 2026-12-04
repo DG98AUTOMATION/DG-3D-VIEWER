@@ -16,9 +16,15 @@
 | PLY | Implemented for ASCII, binary little-endian and binary big-endian | Reads vertex positions, optional vertex normals and polygon vertex-index lists; other attributes/colors are ignored |
 | 3MF | Implemented for zipped 3D/3dmodel.model mesh geometry | Reads object mesh vertices/triangles; component/build transforms, materials, textures and color groups are not applied |
 
+## Phase 3 — CAD interchange formats (initial)
+
+| Format | Status | Limitations |
+|---|---|---|
+| DAE / COLLADA | Basic offline geometry importer added | Imports mesh POSITION data from triangles/polylist; scene transforms, skins, animations, materials and textures are not applied. Validate with real files. |
+
 ## Not yet supported
 
-- FBX, DAE / COLLADA, STEP / STP, IGES / IGS, BREP and IFC are not implemented.
+- FBX, STEP / STP, IGES / IGS, BREP and IFC are not implemented.
 - Do not treat a format as fully supported until representative files have been tested on physical Android devices.
 
 ## Validation still required
