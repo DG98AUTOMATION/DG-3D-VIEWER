@@ -1,6 +1,7 @@
 package com.dg.viewer
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -13,6 +14,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.documentfile.provider.DocumentFile
 import com.google.android.filament.Filament
 import com.google.android.filament.utils.ModelViewer
 import org.json.JSONObject
@@ -68,6 +70,10 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             marginStart = dp(6)
         })
         root.addView(toolbar)
+        root.addView(button("MỞ THƯ MỤC GLTF (BIN / TEXTURE)") { chooseGltfFolder() },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40)).apply {
+                topMargin = dp(5)
+            })
         fileLabel = TextView(this).apply {
             text = "Chưa mở mô hình"
             textSize = 13f
@@ -126,7 +132,148 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                 } catch (_: SecurityException) { }
                 openUri(uri)
             }
+        } else if (requestCode == REQUEST_Gltf_FOLDER && resultCode == RESULT_OK) {
+            data?.data?.let { treeUri ->
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    )
+                } catch (_: SecurityException) { }
+                showGltfFiles(treeUri)
+            }
         }
+    }
+
+    private fun chooseGltfFolder() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(intent, REQUEST_Gltf_FOLDER)
+    }
+
+    private fun showGltfFiles(treeUri: Uri) {
+        status("Đang quét thư mục tìm file glTF...")
+        Thread {
+            try {
+                val root = DocumentFile.fromTreeUri(this, treeUri)
+                    ?: throw IllegalArgumentException("Không truy cập được thư mục")
+                val found = mutableListOf<Pair<String, Uri>>()
+                fun scan(folder: DocumentFile, prefix: String, depth: Int) {
+                    require(depth <= 20) { "Thư mục lồng quá sâu" }
+                    for (child in folder.listFiles()) {
+                        val name = child.name ?: continue
+                        val path = if (prefix.isEmpty()) name else "$prefix/$name"
+                        if (child.isDirectory) scan(child, path, depth + 1)
+                        else if (name.substringAfterLast('.', "").equals("gltf", true)) found += path to child.uri
+                        require(found.size <= 500) { "Có quá nhiều file glTF trong thư mục" }
+                    }
+                }
+                scan(root, "", 0)
+                runOnUiThread {
+                    if (found.isEmpty()) {
+                        status("Không tìm thấy file .gltf trong thư mục đã chọn")
+                        return@runOnUiThread
+                    }
+                    val labels = found.map { it.first }.toTypedArray()
+                    AlertDialog.Builder(this)
+                        .setTitle("Chọn mô hình glTF")
+                        .setItems(labels) { _, which -> openGltfFromFolder(treeUri, found[which].first) }
+                        .setNegativeButton("Hủy", null)
+                        .show()
+                    status("Tìm thấy \${found.size} file glTF")
+                }
+            } catch (e: Exception) {
+                runOnUiThread { status("Không quét được thư mục: \${e.message}") }
+            }
+        }.start()
+    }
+
+    private fun openGltfFromFolder(treeUri: Uri, relativeGltfPath: String) {
+        status("Đang đọc glTF và tài nguyên phụ...")
+        Thread {
+            try {
+                val root = DocumentFile.fromTreeUri(this, treeUri)
+                    ?: throw IllegalArgumentException("Không truy cập được thư mục")
+                val gltfDocument = findDocument(root, relativeGltfPath)
+                val gltfBytes = readDocument(gltfDocument)
+                val json = JSONObject(String(gltfBytes, Charsets.UTF_8))
+                val resources = mutableMapOf<String, ByteArray>()
+                val parentPath = relativeGltfPath.substringBeforeLast('/', "")
+                fun loadUris(arrayName: String) {
+                    val array = json.optJSONArray(arrayName) ?: return
+                    for (i in 0 until array.length()) {
+                        val resourceUri = array.optJSONObject(i)?.optString("uri") ?: continue
+                        if (resourceUri.isBlank() || resourceUri.startsWith("data:")) continue
+                        val key = resolveResourcePath(parentPath, resourceUri)
+                        if (!resources.containsKey(key)) {
+                            val document = findDocument(root, key)
+                            resources[key] = readDocument(document)
+                        }
+                    }
+                }
+                loadUris("buffers")
+                loadUris("images")
+                runOnUiThread {
+                    try {
+                        val modelViewer = viewer ?: throw IllegalStateException("Bộ dựng hình chưa sẵn sàng")
+                        modelViewer.loadModelGltf(ByteBuffer.wrap(gltfBytes)) { resourceUri ->
+                            if (resourceUri.startsWith("data:")) decodeDataUri(resourceUri)
+                            else {
+                                val key = resolveResourcePath(parentPath, resourceUri)
+                                resources[key]?.let { ByteBuffer.wrap(it) }
+                                    ?: throw IllegalArgumentException("Không tìm thấy tài nguyên glTF: $resourceUri")
+                            }
+                        }
+                        modelViewer.transformToUnitCube()
+                        fileLabel.text = relativeGltfPath
+                        status("Đã tải glTF cùng \${resources.size} tài nguyên ngoài")
+                    } catch (e: Exception) {
+                        status("Lỗi hiển thị glTF: \${e.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { status("Không mở được glTF: \${e.message}") }
+            }
+        }.start()
+    }
+
+    private fun findDocument(root: DocumentFile, relativePath: String): DocumentFile {
+        var current = root
+        val parts = relativePath.split('/').filter { it.isNotEmpty() }
+        require(parts.isNotEmpty() && parts.none { it == "." || it == ".." }) { "Đường dẫn tài nguyên không hợp lệ" }
+        for (part in parts) {
+            current = current.findFile(part) ?: throw IllegalArgumentException("Không tìm thấy file: $relativePath")
+        }
+        require(current.isFile) { "Tài nguyên không phải file: $relativePath" }
+        return current
+    }
+
+    private fun resolveResourcePath(parentPath: String, resourceUri: String): String {
+        val decoded = Uri.decode(resourceUri.substringBefore('?').substringBefore('#'))
+        require(decoded.isNotBlank() && !decoded.startsWith("/") && !decoded.contains(":")) {
+            "glTF chỉ hỗ trợ tài nguyên tương đối trong thư mục đã chọn"
+        }
+        val parts = mutableListOf<String>()
+        if (parentPath.isNotEmpty()) parts.addAll(parentPath.split('/'))
+        for (part in decoded.split('/')) {
+            when (part) {
+                "", "." -> Unit
+                ".." -> {
+                    require(parts.isNotEmpty()) { "Tài nguyên glTF vượt ra ngoài thư mục đã chọn" }
+                    parts.removeAt(parts.lastIndex)
+                }
+                else -> parts += part
+            }
+        }
+        require(parts.isNotEmpty()) { "Đường dẫn tài nguyên glTF rỗng" }
+        return parts.joinToString("/")
+    }
+
+    private fun readDocument(document: DocumentFile): ByteArray {
+        val bytes = contentResolver.openInputStream(document.uri)?.use { it.readBytes() }
+            ?: throw IllegalArgumentException("Không đọc được \${document.name}")
+        require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "File phụ rỗng hoặc vượt quá 300 MB" }
+        return bytes
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -280,6 +427,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     companion object {
         private const val REQUEST_OPEN = 4102
+        private const val REQUEST_Gltf_FOLDER = 4103
         private const val MAX_FILE_BYTES = 300 * 1024 * 1024
     }
 }
