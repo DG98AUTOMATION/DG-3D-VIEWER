@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.dg.viewer"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.dg.viewer"
         minSdk = 26
