@@ -12,7 +12,7 @@
 
 extern "C"
 JNIEXPORT jbyteArray JNICALL
-Java_com_dg_viewer_NativeModelConverter_convertToGlb(
+Java_com_dg_viewer_NativeModelConverter_nativeConvertToGlb(
         JNIEnv* env, jclass, jbyteArray inputBytes, jstring extensionValue) {
     if (inputBytes == nullptr || extensionValue == nullptr) return nullptr;
 
