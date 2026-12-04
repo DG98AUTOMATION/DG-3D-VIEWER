@@ -217,13 +217,13 @@ object AdditionalMeshImporters {
         return output.toByteArray()
     }
 
-    private fun directChildren(parent: Element, wanted: String): List<Node> {
-        val result = mutableListOf<Node>()
+    private fun directChildren(parent: Element, wanted: String): List<Element> {
+        val result = mutableListOf<Element>()
         val children = parent.childNodes
         for (i in 0 until children.length) {
             val node = children.item(i)
             val name = node.localName ?: node.nodeName.substringAfter(':')
-            if (name == wanted) result += node
+            if (name == wanted && node is Element) result += node
         }
         return result
     }
