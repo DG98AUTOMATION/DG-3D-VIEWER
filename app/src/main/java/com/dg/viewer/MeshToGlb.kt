@@ -11,10 +11,34 @@ import org.json.JSONObject
  * so the same Filament renderer can display all Phase 1 mesh formats.
  */
 object MeshToGlb {
-    private data class Triangle(
+    internal data class Triangle(
         val a: FloatArray, val b: FloatArray, val c: FloatArray,
         val na: FloatArray?, val nb: FloatArray?, val nc: FloatArray?
     )
+
+
+    /** Convert indexed mesh data to GLB. Faces with more than three vertices are fan-triangulated. */
+    fun fromMesh(
+        vertices: List<FloatArray>,
+        faces: List<IntArray>,
+        vertexNormals: List<FloatArray>? = null
+    ): ByteArray {
+        require(vertices.isNotEmpty()) { "Không có đỉnh trong mô hình" }
+        val triangles = mutableListOf<Triangle>()
+        for (face in faces) {
+            require(face.size >= 3) { "Mặt lưới phải có ít nhất 3 đỉnh" }
+            for (i in 1 until face.size - 1) {
+                val ids = intArrayOf(face[0], face[i], face[i + 1])
+                require(ids.all { it in vertices.indices }) { "Chỉ số đỉnh nằm ngoài phạm vi" }
+                triangles += Triangle(
+                    vertices[ids[0]], vertices[ids[1]], vertices[ids[2]],
+                    vertexNormals?.getOrNull(ids[0]), vertexNormals?.getOrNull(ids[1]),
+                    vertexNormals?.getOrNull(ids[2])
+                )
+            }
+        }
+        return trianglesToGlb(triangles)
+    }
 
     fun fromObj(bytes: ByteArray): ByteArray {
         val vertices = mutableListOf<FloatArray>()
