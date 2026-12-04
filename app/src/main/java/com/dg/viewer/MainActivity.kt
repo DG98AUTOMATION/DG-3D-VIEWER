@@ -136,7 +136,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             data?.data?.let { treeUri ->
                 try {
                     contentResolver.takePersistableUriPermission(
-                        treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION
                     )
                 } catch (_: SecurityException) { }
                 showGltfFiles(treeUri)
@@ -198,6 +198,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                 val gltfBytes = readDocument(gltfDocument)
                 val json = JSONObject(String(gltfBytes, Charsets.UTF_8))
                 val resources = mutableMapOf<String, ByteArray>()
+                var totalResourceBytes = gltfBytes.size
                 val parentPath = relativeGltfPath.substringBeforeLast('/', "")
                 fun loadUris(arrayName: String) {
                     val array = json.optJSONArray(arrayName) ?: return
@@ -207,7 +208,10 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                         val key = resolveResourcePath(parentPath, resourceUri)
                         if (!resources.containsKey(key)) {
                             val document = findDocument(root, key)
-                            resources[key] = readDocument(document)
+                            val resourceBytes = readDocument(document)
+                            totalResourceBytes += resourceBytes.size
+                            require(totalResourceBytes <= MAX_FILE_BYTES) { "Tổng dung lượng glTF và tài nguyên vượt quá 300 MB" }
+                            resources[key] = resourceBytes
                         }
                     }
                 }
@@ -270,9 +274,22 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
     }
 
     private fun readDocument(document: DocumentFile): ByteArray {
-        val bytes = contentResolver.openInputStream(document.uri)?.use { it.readBytes() }
+        val stream = contentResolver.openInputStream(document.uri)
             ?: throw IllegalArgumentException("Không đọc được ${document.name}")
-        require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "File phụ rỗng hoặc vượt quá 300 MB" }
+        val output = java.io.ByteArrayOutputStream()
+        stream.use { input ->
+            val chunk = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val count = input.read(chunk)
+                if (count < 0) break
+                total += count
+                require(total <= MAX_FILE_BYTES) { "File phụ vượt quá 300 MB" }
+                output.write(chunk, 0, count)
+            }
+        }
+        val bytes = output.toByteArray()
+        require(bytes.isNotEmpty()) { "File phụ rỗng" }
         return bytes
     }
 
