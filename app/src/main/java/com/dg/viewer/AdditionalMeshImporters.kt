@@ -1,6 +1,7 @@
 package com.dg.viewer
 
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.zip.ZipInputStream
@@ -41,7 +42,7 @@ object AdditionalMeshImporters {
                     currentName = p.getOrNull(1)
                     currentCount = p.getOrNull(2)?.toIntOrNull()
                         ?: throw IllegalArgumentException("Header PLY không hợp lệ")
-                    require(currentCount >= 0 && currentCount <= 5_000_000) { "Số phần tử PLY vượt giới hạn" }
+                    require(currentCount >= 0 && currentCount <= 2_000_000) { "Số phần tử PLY vượt giới hạn" }
                     currentProperties = mutableListOf()
                 }
                 "property" -> {
@@ -83,7 +84,7 @@ object AdditionalMeshImporters {
                     } else {
                         require(cursor < tokens.size) { "Danh sách PLY không đầy đủ" }
                         val count = tokens[cursor++].toInt()
-                        require(count in 0..10_000_000 && cursor + count <= tokens.size) { "Danh sách PLY không hợp lệ" }
+                        require(count in 0..2_000_000 && cursor + count <= tokens.size) { "Danh sách PLY không hợp lệ" }
                         val list = IntArray(count) { tokens[cursor++].toInt() }
                         if (element.name == "face" && (prop.name == "vertex_indices" || prop.name == "vertex_index")) faceIndices = list
                     }
@@ -157,7 +158,7 @@ object AdditionalMeshImporters {
             while (true) {
                 val entry = zip.nextEntry ?: break
                 if (entry.name.equals("3D/3dmodel.model", ignoreCase = true)) {
-                    found = zip.readBytes()
+                    found = readEntryLimited(zip, 300 * 1024 * 1024)
                     break
                 }
             }
@@ -200,6 +201,20 @@ object AdditionalMeshImporters {
             }
         }
         return MeshToGlb.fromMesh(vertices, faces)
+    }
+
+    private fun readEntryLimited(zip: ZipInputStream, maxBytes: Int): ByteArray {
+        val output = ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val count = zip.read(chunk)
+            if (count < 0) break
+            total += count
+            require(total <= maxBytes) { "Dữ liệu giải nén 3MF vượt quá 300 MB" }
+            output.write(chunk, 0, count)
+        }
+        return output.toByteArray()
     }
 
     private fun directChildren(parent: Element, wanted: String): List<Node> {
