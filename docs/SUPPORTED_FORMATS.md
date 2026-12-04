@@ -1,13 +1,14 @@
-# Supported format status
+# Supported format status — Phase 1
 
-This file is deliberately conservative. A roadmap item is not a supported format.
-
-| Format | Status | Notes |
+| Format | Phase 1 status | Limitations |
 |---|---|---|
-| GLB / glTF | Planned | First renderer milestone |
-| OBJ | Planned | Mesh + material validation required |
-| STL | Planned | Binary and ASCII tests required |
-| FBX / DAE / PLY / 3MF | Research | Assimp / dedicated reader feasibility |
-| STEP / STP, IGES / IGS, BREP | Research | Open CASCADE Android build and licensing review |
-| IFC | Research | Android portability and memory profile validation |
-| DWG, SolidWorks, Inventor, CATIA, Creo, NX, Parasolid, RVT, SKP | Not committed | Proprietary formats may require licensed SDKs or conversion |
+| GLB | Implemented with Filament glTF runtime | Requires device validation with sample models |
+| glTF | Implemented for self-contained JSON with data-URI buffers / textures | External sibling .bin / texture files are not yet resolved; use GLB |
+| OBJ | Implemented via offline mesh-to-GLB adapter | Geometry and vertex normals; MTL / external textures are not imported |
+| STL | Implemented for binary and ASCII STL via offline mesh-to-GLB adapter | Geometry only |
+
+## Next validation
+- Test binary and ASCII STL, OBJ with negative indices / polygons / normals, and GLB with textures / animations.
+- Add folder-based glTF external resource resolution.
+- Add memory and large-mesh profiling on real Android devices.
+- Verify share intents from Zalo and common file managers.
