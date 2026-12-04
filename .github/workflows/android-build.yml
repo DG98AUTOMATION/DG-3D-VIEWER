@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: read
-  actions: write
+  actions: read
 
 jobs:
   build:
@@ -43,6 +43,29 @@ jobs:
           test "$SDK_LICENSE_STATUS" -eq 0
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed
+
+      # OCCT STEP/IGES Android arm64 libraries from the successful pinned build run.
+      - name: Download OCCT Android arm64 libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: dg-occt-android-arm64
+          path: occt-android-arm64
+          repository: ${{ github.repository }}
+          run-id: 47353909845
+          github-token: ${{ github.token }}
+
+      - name: Package OCCT runtime libraries
+        shell: bash
+        run: |
+          set -e
+          test -s occt-android-arm64/lib/libTKDESTEP.so
+          test -s occt-android-arm64/lib/libTKDEIGES.so
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          cp occt-android-arm64/lib/*.so app/src/main/jniLibs/arm64-v8a/
+          mkdir -p app/src/main/assets/licenses
+          cp occt-android-arm64/LICENSE_LGPL_21.txt app/src/main/assets/licenses/
+          cp occt-android-arm64/OCCT_LGPL_EXCEPTION.txt app/src/main/assets/licenses/
+          echo "Packaged $(find app/src/main/jniLibs/arm64-v8a -maxdepth 1 -name '*.so' | wc -l) OCCT shared libraries"
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
