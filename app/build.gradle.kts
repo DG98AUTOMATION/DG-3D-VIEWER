@@ -16,6 +16,9 @@ android {
         applicationId = "com.dgautomation.dg3dviewer"
         minSdk = 26
         targetSdk = 35
+        ndk {
+            abiFilters += setOf("arm64-v8a", "armeabi-v7a")
+        }
         versionCode = 4
         versionName = "0.4.0"
     }
