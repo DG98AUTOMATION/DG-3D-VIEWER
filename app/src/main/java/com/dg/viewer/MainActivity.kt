@@ -109,7 +109,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
                 "model/gltf-binary", "model/gltf+json", "model/obj",
-                "model/stl", "model/ply", "model/3mf", "application/vnd.ms-3mfdocument", "application/octet-stream", "text/plain"
+                "model/stl", "model/ply", "model/3mf", "application/vnd.ms-3mfdocument", "model/vnd.collada+xml", "application/xml", "application/octet-stream", "text/plain"
             ))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
@@ -169,7 +169,8 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                     "stl" -> MeshToGlb.fromStl(bytes)
                     "ply" -> AdditionalMeshImporters.fromPly(bytes)
                     "3mf" -> AdditionalMeshImporters.from3mf(bytes)
-                    else -> throw IllegalArgumentException("Hỗ trợ GLB, glTF nhúng dữ liệu, OBJ, STL, PLY và 3MF")
+                    "dae" -> ColladaImporter.fromDae(bytes)
+                    else -> throw IllegalArgumentException("Hỗ trợ GLB, glTF nhúng dữ liệu, OBJ, STL, PLY, 3MF và DAE")
                 }
                 runOnUiThread {
                     try {
