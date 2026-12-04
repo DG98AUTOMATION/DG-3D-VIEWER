@@ -1,0 +1,96 @@
+name: OCCT Android arm64 build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/occt-android.yml"
+      - "native/occt/**"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build-occt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      OCCT_REF: V8_0_2
+    steps:
+      - name: Checkout DG 3D Viewer
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned OCCT source
+        uses: actions/checkout@v4
+        with:
+          repository: Open-Cascade-SAS/OCCT
+          ref: V8_0_2
+          path: third_party/occt
+          fetch-depth: 1
+
+      - name: Set up Android NDK and CMake
+        uses: android-actions/setup-android@v3
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Configure OCCT for Android arm64
+        run: |
+          cmake -S third_party/occt -B build/occt-arm64 -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/occt-install" \
+            -DBUILD_LIBRARY_TYPE=Shared \
+            -DBUILD_CPP_STANDARD=C++17 \
+            -DBUILD_USE_PCH=OFF \
+            -DBUILD_USE_VCPKG=OFF \
+            -DBUILD_DOC_Overview=OFF \
+            -DBUILD_DOC_RefMan=OFF \
+            -DBUILD_MODULE_FoundationClasses=ON \
+            -DBUILD_MODULE_ModelingData=ON \
+            -DBUILD_MODULE_ModelingAlgorithms=ON \
+            -DBUILD_MODULE_ApplicationFramework=ON \
+            -DBUILD_MODULE_DataExchange=ON \
+            -DBUILD_MODULE_Visualization=OFF \
+            -DBUILD_MODULE_Draw=OFF \
+            -DUSE_TK=OFF \
+            -DUSE_FREETYPE=OFF \
+            -DUSE_FREEIMAGE=OFF \
+            -DUSE_FFMPEG=OFF \
+            -DUSE_OPENVR=OFF \
+            -DUSE_RAPIDJSON=OFF \
+            -DUSE_DRACO=OFF \
+            -DUSE_TBB=OFF \
+            -DUSE_EIGEN=OFF
+
+      - name: Build STEP and IGES XDE readers
+        run: |
+          cmake --build build/occt-arm64 --target TKXDESTEP TKXDEIGES --parallel 2
+
+      - name: Collect OCCT shared libraries
+        run: |
+          mkdir -p occt-android-arm64/lib
+          find build/occt-arm64 -type f -name '*.so' -exec cp -v {} occt-android-arm64/lib/ \;
+          test -n "$(find occt-android-arm64/lib -type f -name '*.so' -print -quit)"
+          cp third_party/occt/LICENSE_LGPL_21.txt occt-android-arm64/
+          cp third_party/occt/OCCT_LGPL_EXCEPTION.txt occt-android-arm64/
+          printf 'OCCT_REF=%s\nANDROID_ABI=arm64-v8a\nANDROID_API=26\n' "$OCCT_REF" > occt-android-arm64/BUILD_INFO.txt
+          find occt-android-arm64 -maxdepth 2 -type f -printf '%p %s bytes\n'
+
+      - name: Upload OCCT Android arm64 libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: dg-occt-android-arm64
+          path: occt-android-arm64/
+          if-no-files-found: error
+          retention-days: 30
