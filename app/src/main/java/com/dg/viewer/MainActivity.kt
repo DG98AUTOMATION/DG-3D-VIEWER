@@ -180,10 +180,10 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                         .setItems(labels) { _, which -> openGltfFromFolder(treeUri, found[which].first) }
                         .setNegativeButton("Hủy", null)
                         .show()
-                    status("Tìm thấy \${found.size} file glTF")
+                    status("Tìm thấy ${found.size} file glTF")
                 }
             } catch (e: Exception) {
-                runOnUiThread { status("Không quét được thư mục: \${e.message}") }
+                runOnUiThread { status("Không quét được thư mục: ${e.message}") }
             }
         }.start()
     }
@@ -226,13 +226,13 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                         }
                         modelViewer.transformToUnitCube()
                         fileLabel.text = relativeGltfPath
-                        status("Đã tải glTF cùng \${resources.size} tài nguyên ngoài")
+                        status("Đã tải glTF cùng ${resources.size} tài nguyên ngoài")
                     } catch (e: Exception) {
-                        status("Lỗi hiển thị glTF: \${e.message}")
+                        status("Lỗi hiển thị glTF: ${e.message}")
                     }
                 }
             } catch (e: Exception) {
-                runOnUiThread { status("Không mở được glTF: \${e.message}") }
+                runOnUiThread { status("Không mở được glTF: ${e.message}") }
             }
         }.start()
     }
@@ -271,7 +271,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
 
     private fun readDocument(document: DocumentFile): ByteArray {
         val bytes = contentResolver.openInputStream(document.uri)?.use { it.readBytes() }
-            ?: throw IllegalArgumentException("Không đọc được \${document.name}")
+            ?: throw IllegalArgumentException("Không đọc được ${document.name}")
         require(bytes.isNotEmpty() && bytes.size <= MAX_FILE_BYTES) { "File phụ rỗng hoặc vượt quá 300 MB" }
         return bytes
     }
