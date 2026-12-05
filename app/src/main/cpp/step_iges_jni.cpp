@@ -97,6 +97,20 @@ static std::vector<uint8_t> makeGlb(const TopoDS_Shape& shape, const std::string
     }
 
     if (positions.empty() || indices.empty()) return {};
+
+    // Recenter CAD coordinates before converting to float. This protects
+    // mobile GPU precision for parts modeled far from the global origin.
+    const float centerX = (minV[0] + maxV[0]) * 0.5f;
+    const float centerY = (minV[1] + maxV[1]) * 0.5f;
+    const float centerZ = (minV[2] + maxV[2]) * 0.5f;
+    for (size_t i = 0; i < positions.size(); i += 3) {
+        positions[i] -= centerX;
+        positions[i + 1] -= centerY;
+        positions[i + 2] -= centerZ;
+    }
+    minV[0] -= centerX; minV[1] -= centerY; minV[2] -= centerZ;
+    maxV[0] -= centerX; maxV[1] -= centerY; maxV[2] -= centerZ;
+
     std::vector<uint8_t> bin;
     const uint32_t positionOffset = static_cast<uint32_t>(bin.size());
     appendBytes(bin, positions.data(), positions.size() * sizeof(float));
@@ -116,7 +130,8 @@ static std::vector<uint8_t> makeGlb(const TopoDS_Shape& shape, const std::string
        << "{\"asset\":{\"version\":\"2.0\",\"generator\":\"DG 3D Viewer / Open CASCADE\"},"
        << "\"scene\":0,\"scenes\":[{\"nodes\":[0]}],"
        << "\"nodes\":[{\"name\":\"" << jsonEscape(modelName) << "\",\"mesh\":0}],"
-       << "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0,\"NORMAL\":1},\"indices\":2,\"mode\":4}]}],"
+       << "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0,\"NORMAL\":1},\"indices\":2,\"material\":0,\"mode\":4}]}],"
+       << "\"materials\":[{\"name\":\"DG CAD neutral\",\"pbrMetallicRoughness\":{\"baseColorFactor\":[0.72,0.76,0.82,1.0],\"metallicFactor\":0.12,\"roughnessFactor\":0.58},\"doubleSided\":true}],"
        << "\"buffers\":[{\"byteLength\":" << bin.size() << "}],"
        << "\"bufferViews\":["
        << "{\"buffer\":0,\"byteOffset\":" << positionOffset << ",\"byteLength\":" << positionLength << ",\"target\":34962},"
