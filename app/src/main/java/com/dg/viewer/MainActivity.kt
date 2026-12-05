@@ -363,13 +363,18 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                         }
                         modelViewer.transformToUnitCube()
                         status("Đã tải mô hình • Chạm và kéo để xoay")
-                    } catch (e: Exception) {
-                        status("Lỗi hiển thị: ${e.message}")
-                        Toast.makeText(this, "Không thể hiển thị mô hình", Toast.LENGTH_LONG).show()
+                    } catch (t: Throwable) {
+                        Log.e("DG3DViewer", "Model rendering failed for $name", t)
+                        status("Lỗi hiển thị: ${t.message ?: t.javaClass.simpleName}")
+                        Toast.makeText(this, "Không thể hiển thị mô hình: ${t.javaClass.simpleName}", Toast.LENGTH_LONG).show()
                     }
                 }
-            } catch (e: Exception) {
-                runOnUiThread { status("Không mở được file: ${e.message}") }
+            } catch (t: Throwable) {
+                Log.e("DG3DViewer", "Model import failed for $name", t)
+                runOnUiThread {
+                    status("Không mở được file: ${t.message ?: t.javaClass.simpleName}")
+                    Toast.makeText(this, "Không mở được file: ${t.javaClass.simpleName}", Toast.LENGTH_LONG).show()
+                }
             }
         }.start()
     }
