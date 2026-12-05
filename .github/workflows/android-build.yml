@@ -51,7 +51,7 @@ jobs:
           name: dg-occt-android-arm64
           path: occt-android-arm64
           repository: ${{ github.repository }}
-          run-id: 47353909845
+          run-id: 47453615676
           github-token: ${{ github.token }}
 
       - name: Package OCCT runtime libraries
@@ -60,8 +60,11 @@ jobs:
           set -e
           test -s occt-android-arm64/lib/libTKDESTEP.so
           test -s occt-android-arm64/lib/libTKDEIGES.so
-          mkdir -p app/src/main/jniLibs/arm64-v8a
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/cpp/occt/include/opencascade
           cp occt-android-arm64/lib/*.so app/src/main/jniLibs/arm64-v8a/
+          test -s occt-android-arm64/include/opencascade/STEPControl_Reader.hxx
+          test -s occt-android-arm64/include/opencascade/IGESControl_Reader.hxx
+          cp -a occt-android-arm64/include/opencascade/. app/src/main/cpp/occt/include/opencascade/
           # OCCT shared objects are linked against Android NDK's shared C++ runtime.
           CXX_RUNTIME="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
           test -s "$CXX_RUNTIME"
