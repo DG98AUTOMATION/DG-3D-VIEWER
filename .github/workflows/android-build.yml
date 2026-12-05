@@ -82,10 +82,33 @@ jobs:
           set -e
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libTKDESTEP.so'
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libTKDEIGES.so'
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libdgocct.so'
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libc++_shared.so'
+          unzip -Z1 "$APK" > apk-files.txt
+          echo "Native libraries packaged in APK:"
+          grep '^lib/arm64-v8a/.*\\.so
+
+      - name: Keep only 9 previous APK artifacts
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts | map(select(.name == "dg-3d-viewer-debug-apk")) | sort_by(.created_at) | reverse | .[9:] | .[].id' |
+          while read -r artifact_id; do
+            [ -z "$artifact_id" ] || gh api --method DELETE "repos/$REPOSITORY/actions/artifacts/$artifact_id"
+          done
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dg-3d-viewer-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+ apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libTKDESTEP.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libTKDEIGES.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libdgocct.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libc++_shared.so' apk-files.txt
 
       - name: Keep only 9 previous APK artifacts
         continue-on-error: true
