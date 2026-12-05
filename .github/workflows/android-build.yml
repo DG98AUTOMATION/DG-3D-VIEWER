@@ -84,7 +84,11 @@ jobs:
           test -s "$APK"
           unzip -Z1 "$APK" > apk-files.txt
           echo "Native libraries packaged in APK:"
-          grep '^lib/arm64-v8a/.*\\.so
+          grep 'lib/arm64-v8a/.*so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libTKDESTEP.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libTKDEIGES.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libdgocct.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libc++_shared.so' apk-files.txt
 
       - name: Keep only 9 previous APK artifacts
         continue-on-error: true
