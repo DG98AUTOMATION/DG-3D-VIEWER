@@ -88,6 +88,7 @@ jobs:
           grep -Fxq 'lib/arm64-v8a/libTKDESTEP.so' apk-files.txt
           grep -Fxq 'lib/arm64-v8a/libTKDEIGES.so' apk-files.txt
           grep -Fxq 'lib/arm64-v8a/libdgocct.so' apk-files.txt
+          grep -Fxq 'lib/arm64-v8a/libdgassimp.so' apk-files.txt
           grep -Fxq 'lib/arm64-v8a/libc++_shared.so' apk-files.txt
 
       - name: Keep only 9 previous APK artifacts
