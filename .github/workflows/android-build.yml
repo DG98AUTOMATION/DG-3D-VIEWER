@@ -51,7 +51,7 @@ jobs:
           name: dg-occt-android-arm64
           path: occt-android-arm64
           repository: ${{ github.repository }}
-          run-id: 47453615676
+          run-id: 47454836690
           github-token: ${{ github.token }}
 
       - name: Package OCCT runtime libraries
@@ -84,6 +84,7 @@ jobs:
           test -s "$APK"
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libTKDESTEP.so'
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libTKDEIGES.so'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libdgocct.so'
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libc++_shared.so'
 
       - name: Keep only 9 previous APK artifacts
