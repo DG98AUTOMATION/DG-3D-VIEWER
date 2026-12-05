@@ -361,6 +361,9 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
                         } else {
                             modelViewer.loadModelGlb(ByteBuffer.wrap(data))
                         }
+                        if (modelViewer.asset == null) {
+                            throw IllegalStateException("Bộ dựng hình không tạo được asset 3D từ dữ liệu đã chuyển đổi")
+                        }
                         modelViewer.transformToUnitCube()
                         status("Đã tải mô hình • Chạm và kéo để xoay")
                     } catch (t: Throwable) {
