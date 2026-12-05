@@ -92,7 +92,7 @@ jobs:
           # Public OCCT headers are distributed across module src/*/inc folders.
           find third_party/occt/src -type f \( -name '*.hxx' -o -name '*.h' \) -exec cp -n {} occt-android-arm64/include/opencascade/ \;
           # Include generated headers produced by the Android CMake configuration/build.
-          find build/occt-arm64 -type f \( -name '*.hxx' -o -name '*.h' \) -path '*/inc/*' -exec cp -n {} occt-android-arm64/include/opencascade/ \;
+          find build/occt-arm64 -type f \( -name '*.hxx' -o -name '*.h' \) -exec cp -n {} occt-android-arm64/include/opencascade/ \;
           test -s occt-android-arm64/include/opencascade/STEPCAFControl_Reader.hxx
           test -s occt-android-arm64/include/opencascade/IGESCAFControl_Reader.hxx
           test -s occt-android-arm64/include/opencascade/Standard_Version.hxx
