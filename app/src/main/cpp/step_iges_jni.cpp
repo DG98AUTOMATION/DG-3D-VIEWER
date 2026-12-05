@@ -16,6 +16,7 @@
 #include <Standard_Failure.hxx>
 #include <gp_Vec.hxx>
 #include <TopAbs_Orientation.hxx>
+#include <TopAbs_ShapeEnum.hxx>
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
