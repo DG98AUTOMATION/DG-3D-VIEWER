@@ -56,8 +56,8 @@ static std::vector<uint8_t> makeGlb(const TopoDS_Shape& shape, const std::string
     float minV[3] = { std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max() };
     float maxV[3] = { std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest() };
 
+    // The OCCT constructor performs meshing; do not run Perform() twice.
     BRepMesh_IncrementalMesh mesher(shape, 0.15, Standard_False, 0.35, Standard_True);
-    mesher.Perform();
 
     for (TopExp_Explorer ex(shape, TopAbs_FACE); ex.More(); ex.Next()) {
         const TopoDS_Face face = TopoDS::Face(ex.Current());
