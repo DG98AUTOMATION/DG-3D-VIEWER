@@ -12,6 +12,8 @@
 #include <Poly_Triangulation.hxx>
 #include <Poly_Triangle.hxx>
 #include <gp_Pnt.hxx>
+#include <gp_Trsf.hxx>
+#include <Standard_Failure.hxx>
 #include <gp_Vec.hxx>
 #include <TopAbs_Orientation.hxx>
 #include <algorithm>
