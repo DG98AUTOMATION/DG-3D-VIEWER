@@ -127,7 +127,7 @@ class MainActivity : Activity(), Choreographer.FrameCallback {
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
                 "model/gltf-binary", "model/gltf+json", "model/obj",
-                "model/stl", "model/ply", "model/3mf", "application/vnd.ms-3mfdocument", "model/vnd.collada+xml", "application/step", "model/step", "application/iges", "application/iges", "application/xml", "application/octet-stream", "text/plain", "application/vnd.autodesk.fbx"
+                "model/stl", "model/ply", "model/3mf", "application/vnd.ms-3mfdocument", "model/vnd.collada+xml", "application/step", "model/step", "application/x-step", "application/iges", "model/iges", "application/x-iges", "application/xml", "application/octet-stream", "text/plain", "application/vnd.autodesk.fbx"
             ))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
